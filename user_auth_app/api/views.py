@@ -11,5 +11,5 @@ class RegisterView(APIView):
         serializer = RegisterSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save()
-            return Response({"detail": "User created sucessfully!"}, status=status.HTTP_201_CREATED)
+            return Response({"detail": "User created successfully!"}, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
