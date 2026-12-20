@@ -10,9 +10,9 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
-from pathlib import Path
 import os
 from datetime import timedelta
+from pathlib import Path
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -20,7 +20,7 @@ load_dotenv()
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.getenv('SECRET_KEY', 'fallback-dev-key')
-DEBUG = os.getenv('DEBUG', 'TRUE') == True
+DEBUG = os.getenv('DEBUG', 'True').lower() == 'true'
 
 
 # Quick-start development settings - unsuitable for production
@@ -149,6 +149,8 @@ CORS_ALLOWED_ORIGINS = [
   	'http://127.0.0.1:5500',
   	'http://localhost:5500',
 ]
+
+CORS_ALLOW_CREDENTIALS = True
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
