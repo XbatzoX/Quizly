@@ -15,12 +15,13 @@ from datetime import timedelta
 from pathlib import Path
 from dotenv import load_dotenv
 
-load_dotenv()
+
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-SECRET_KEY = os.getenv('SECRET_KEY', 'fallback-dev-key')
-DEBUG = os.getenv('DEBUG', 'True').lower() == 'true'
+load_dotenv()
+SECRET_KEY = os.environ['SECRET_KEY']
+DEBUG = os.getenv('DEBUG', 'True').strip().lower() == 'true'
 
 
 # Quick-start development settings - unsuitable for production
