@@ -3,9 +3,9 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework_simplejwt.views import TokenObtainPairView
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from rest_framework_simplejwt.tokens import RefreshToken
-from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.exceptions import TokenError, InvalidToken
 from .serializers import RegisterSerializer, CustomTokenObtainPairSerializer
 
 class RegisterView(APIView):
@@ -54,4 +54,29 @@ class LogoutView(APIView):
         msg = "Log-Out successfully! All Tokens will be deleted. Refresh token is now invalid."
         response = Response({"detail": msg}, status=status.HTTP_200_OK)
         clear_auth_cookies(response)
+        return response
+
+def set_single_cookie(response, key, value):
+    cookie_opts = {"httponly": True, "secure": not settings.DEBUG, "samesite": "Lax"}
+    response.set_cookie(key=key, value=value, **cookie_opts)
+
+class CookieTokenRefreshView(TokenRefreshView):
+    permission_classes = [AllowAny]
+
+    def post(self, request, *args, **kwargs):
+        refresh_token = request.COOKIES.get("refresh_token")
+        if not refresh_token:
+            return Response({"detail": "Refresh token missing."}, status=status.HTTP_401_UNAUTHORIZED)
+        return self.build_refresh_response(refresh_token)
+
+    def build_refresh_response(self, refresh_token):
+        serializer = self.get_serializer(data={"refresh": refresh_token})
+        try:
+            serializer.is_valid(raise_exception=True)
+        except (TokenError, InvalidToken):
+            return Response({"detail": "Refresh token invalid."}, status=status.HTTP_401_UNAUTHORIZED)
+        response = Response({"detail": "Token refreshed"}, status=status.HTTP_200_OK)
+        set_single_cookie(response, "access_token", serializer.validated_data["access"])
+        if "refresh" in serializer.validated_data:
+            set_single_cookie(response, "refresh_token", serializer.validated_data["refresh"])
         return response
