@@ -10,7 +10,7 @@ class LogoutTests(APITestCase):
         self.user = User.objects.create_user(username="testUser", password="StrongPassword123!")
 
     def test_logout_success_200_and_clears_cookies(self):
-        self.client.post(reverse("login"), {"username": "testUser", "password": "StrongPassword123!"})
+        self.client.post(reverse("login"), {"username": "testUser", "password": "StrongPassword123!"}, format="json")
         response = self.client.post(self.logout_url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIn("Log-Out successfully!", response.data["detail"])
