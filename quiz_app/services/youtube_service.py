@@ -13,7 +13,8 @@ def normalize_youtube_url(url):
     if not match:
         raise ValueError("Invalid Youtube URL.")
     video_id = match.group(1)
-    return "https://youtube.com" + video_id
+    return f"https://www.youtube.com/watch?v={video_id}"
+
 
 def download_audio(viedo_url):
     os.makedirs(settings.MEDIA_ROOT, exist_ok=True)
