@@ -6,7 +6,7 @@ _MODEL = None
 def get_whisper_model():
     global _MODEL
     if _MODEL is None:
-        _MODEL = whisper.load_model("base")
+        _MODEL = whisper.load_model("tiny")
     return _MODEL
 
 def transcribe_audio(audio_path):

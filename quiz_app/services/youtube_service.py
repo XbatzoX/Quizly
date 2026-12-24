@@ -20,9 +20,10 @@ def download_audio(viedo_url):
     os.makedirs(settings.MEDIA_ROOT, exist_ok=True)
     out_path = os.path.join(settings.MEDIA_ROOT, f"{uuid.uuid4()}.mp3")
     ydl_opts = {
-        "format": "bestaudio/best",
+        "format": "ba/b",
         "outtmpl": out_path.replace(".mp3", ".%(ext)s"),
         "postprocessors": [{"key": "FFmpegExtractAudio", "preferredcodec": "mp3"}],
+        # "extractor_args": {"youtube": {"player_client": ["android", "web"]}},
         "quiet": True,
     }
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
