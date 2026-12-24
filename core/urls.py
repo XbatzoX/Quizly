@@ -21,4 +21,5 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api-auth', include('rest_framework.urls')),
     path('api/', include('user_auth_app.api.urls')),
+    path('api/', include("quiz_app.api.urls")),
 ]
