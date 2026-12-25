@@ -9,6 +9,7 @@ YOUTUBE_REGEX = re.compile(
 )
 
 def normalize_youtube_url(url):
+    """Validates a YouTube URL and normalizes it to the standard watch format."""
     match = YOUTUBE_REGEX.search(url or "")
     if not match:
         raise ValueError("Invalid Youtube URL.")
@@ -17,6 +18,7 @@ def normalize_youtube_url(url):
 
 
 def download_audio(viedo_url):
+    """Downloads audio from the given video URL as an MP3 file into MEDIA_ROOT."""
     os.makedirs(settings.MEDIA_ROOT, exist_ok=True)
     out_path = os.path.join(settings.MEDIA_ROOT, f"{uuid.uuid4()}.mp3")
     ydl_opts = {

@@ -23,12 +23,8 @@ Gib ausschließlich valides JSON in genau diesem Format zurück:
 Transkript:
 """
 
-
-# Erstelle basierend auf dem folgenden Transkript ein Quiz auf Deutsch mit exakt 10 Fragen.
-# Jede Frage hat genau 4 Antwortoptionen und genau 1 richtige Antwort (muss exakt einer Option entsprechen).
-# Gib ausschließlich valides JSON in genau diesem Format zurück:
-
 def generate_quiz_from_transcript(transcript):
+    """Generates a structured 10-question quiz in JSON format from a video transcript."""
     client = genai.Client(api_key=os.environ['GEMINI_API_KEY'])
     response = client.models.generate_content(
         model='gemini-3.5-flash-lite',
