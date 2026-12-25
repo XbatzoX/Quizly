@@ -4,7 +4,10 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 class LoginTests(APITestCase):
+    """Test suite for user login and JWT cookie authentication."""
+
     def setUp(self):
+        """Sets up the login endpoint URL and creates a test user."""
         self.url = reverse("login")
         self.user = User.objects.create_user(
             username="testUser",
@@ -13,6 +16,7 @@ class LoginTests(APITestCase):
         )
 
     def test_login_success_200_and_set_cookies(self):
+        """Tests that valid credentials return HTTP 200 and set JWT cookies."""
         payload = {"username": "testUser", "password": "ValidPassword123!"}
         response = self.client.post(self.url, payload, format="json")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -22,6 +26,7 @@ class LoginTests(APITestCase):
         self.assertIn("refresh_token", response.cookies)
 
     def test_login_invalid_credentials_401(self):
+        """Tests that invalid credentials return HTTP 401 without setting cookies."""
         payload = {"username": "testUser", "password": "WrongPassword!"}
         response = self.client.post(self.url, payload, format="json")
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
