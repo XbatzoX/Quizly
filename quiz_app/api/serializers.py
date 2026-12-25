@@ -34,3 +34,11 @@ class QuizCreateInputSerializer(serializers.Serializer):
             return normalize_youtube_url(value)
         except ValueError as exc:
             raise serializers.ValidationError(str(exc))
+
+class QuizUpdateSerializer(serializers.ModelSerializer):
+    questions = QuestionListSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Quiz
+        fields = ["id", "title", "description", "created_at", "updated_at", "video_url", "questions"]
+        read_only_fields = ["id", "created_at", "updated_at", "video_url", "questions"]
