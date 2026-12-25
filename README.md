@@ -45,7 +45,7 @@ Before setting up the project, make sure the following system tools are installe
 
 ### 1. Clone the Repository
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/XbatzoX/Quizly.git
 cd Quizly
 ```
 
