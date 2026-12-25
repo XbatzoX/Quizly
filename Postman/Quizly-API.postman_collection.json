@@ -1,0 +1,475 @@
+{
+  "info": {
+    "_postman_id": "8c28164a-116b-46df-82fe-f9cad195ae38",
+    "name": "Quizly-API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "56710093",
+    "_collection_link": "https://go.postman.co/collection/56710093-8c28164a-116b-46df-82fe-f9cad195ae38?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "happy path",
+      "item": [
+        {
+          "name": "Auth",
+          "item": [
+            {
+              "name": "Register",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const firstName = pm.variables.replaceIn(\"{{$randomFirstName}}\");",
+                      "const email = pm.variables.replaceIn(\"{{$randomEmail}}\");",
+                      "",
+                      "pm.environment.set(\"username\", firstName);",
+                      "pm.environment.set(\"email\", email);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const RESPONSE = pm.response;",
+                      "",
+                      "pm.test(\"Statuscode ist 201 bei erfolgreicher Registrierung\", () => {",
+                      "    RESPONSE.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is an object with expected detail message\", function () {",
+                      "    const jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.be.an(\"object\");",
+                      "    pm.expect(jsonData.detail).to.eql(\"User created successfully!\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"username\": \"{{username}}\",\r\n  \"email\": \"{{email}}\",\r\n  \"password\": \"examplePassword\",\r\n  \"confirmed_password\": \"examplePassword\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}api/register/",
+                  "host": [
+                    "{{base_url}}api"
+                  ],
+                  "path": [
+                    "register",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Login",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response body matches login schema\", function () {",
+                      "    const jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.be.an(\"object\");",
+                      "    pm.expect(jsonData.detail).to.eql(\"Login successfully!\");",
+                      "    pm.expect(jsonData.user).to.be.an(\"object\");",
+                      "    pm.expect(jsonData.user).to.have.all.keys(\"id\", \"username\", \"email\");",
+                      "});",
+                      "",
+                      "pm.test(\"Auth cookies are set\", function () {",
+                      "    const setCookies = pm.response.headers.all()",
+                      "        .filter(h => h.key.toLowerCase() === \"set-cookie\")",
+                      "        .map(h => h.value)",
+                      "        .join(\"; \");",
+                      "    pm.expect(setCookies).to.include(\"access_token=\");",
+                      "    pm.expect(setCookies).to.include(\"refresh_token=\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"username\": \"{{username}}\",\r\n  \"password\": \"examplePassword\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}api/login/",
+                  "host": [
+                    "{{base_url}}api"
+                  ],
+                  "path": [
+                    "login",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Logout",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response body matches logout schema\", function () {",
+                      "    const jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.be.an(\"object\");",
+                      "    pm.expect(jsonData.detail).to.eql(",
+                      "        \"Log-Out successfully! All Tokens will be deleted. Refresh token is now invalid.\"",
+                      "    );",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n \r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}api/logout/",
+                  "host": [
+                    "{{base_url}}api"
+                  ],
+                  "path": [
+                    "logout",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "refresh",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response body matches refresh schema\", function () {",
+                      "    const jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.be.an(\"object\");",
+                      "    pm.expect(jsonData.detail).to.eql(\"Token refreshed\");",
+                      "});",
+                      "",
+                      "pm.test(\"New access_token cookie is set\", function () {",
+                      "    const setCookies = pm.response.headers.all()",
+                      "        .filter(h => h.key.toLowerCase() === \"set-cookie\")",
+                      "        .map(h => h.value)",
+                      "        .join(\"; \");",
+                      "    pm.expect(setCookies).to.include(\"access_token=\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n \r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}api/token/refresh/",
+                  "host": [
+                    "{{base_url}}api"
+                  ],
+                  "path": [
+                    "token",
+                    "refresh",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Quizly",
+          "item": [
+            {
+              "name": "create quiz",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"Created quiz contains 10 questions\", function () {",
+                      "    const jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.be.an(\"object\");",
+                      "    pm.expect(jsonData.questions).to.be.an(\"array\").with.lengthOf(10);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"url\": \"https://www.youtube.com/shorts/tLqro1J_pro\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}api/quizzes/",
+                  "host": [
+                    "{{base_url}}api"
+                  ],
+                  "path": [
+                    "quizzes",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "quizzes",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is a list of Quizzes\", function () {",
+                      "    const jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.be.an('array');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}api/quizzes/",
+                  "host": [
+                    "{{base_url}}api"
+                  ],
+                  "path": [
+                    "quizzes",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "quizzes detail",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response contains quiz details and questions\", function () {",
+                      "    const jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.be.an('object');",
+                      "    pm.expect(jsonData).to.have.property('id');",
+                      "    pm.expect(jsonData.questions).to.be.an('array');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}api/quizzes/3/",
+                  "host": [
+                    "{{base_url}}api"
+                  ],
+                  "path": [
+                    "quizzes",
+                    "3",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "quizzes update",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is a list of Quizzes\", function () {",
+                      "    const jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.be.an('object');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"title\": \"Klassenzimmer updated_2\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}api/quizzes/3/",
+                  "host": [
+                    "{{base_url}}api"
+                  ],
+                  "path": [
+                    "quizzes",
+                    "3",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "quizzes delete",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 204 no content\", function () {",
+                      "    pm.response.to.have.status(204);",
+                      "});",
+                      "",
+                      ""
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}api/quizzes/3/",
+                  "host": [
+                    "{{base_url}}api"
+                  ],
+                  "path": [
+                    "quizzes",
+                    "3",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
