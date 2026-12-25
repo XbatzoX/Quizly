@@ -1,3 +1,4 @@
+from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -6,7 +7,9 @@ from quiz_app.models import Quiz, Question
 from quiz_app.services.gemini_service import generate_quiz_from_transcript
 from quiz_app.services.whisper_service import transcribe_audio
 from quiz_app.services.youtube_service import download_audio
-from .serializers import QuizCreateInputSerializer, QuizDetailSerializer, QuizListSerializer
+from .permissions import IsQuizOwner
+from .serializers import QuizCreateInputSerializer, QuizDetailSerializer, \
+    QuizListSerializer, QuizUpdateSerializer
 
 def save_generated_quiz(user, video_url, data):
     quiz = Quiz.objects.create(
@@ -39,5 +42,30 @@ class QuizListCreateView(APIView):
         transcript = transcribe_audio(audio_path)
         quiz_data = generate_quiz_from_transcript(transcript)
         return save_generated_quiz(user, video_url, quiz_data)
+
+class QuizDetailView(APIView):
+    permission_classes = [IsAuthenticated, IsQuizOwner]
+
+    def get_quiz_object(self, request, pk):
+        quiz = get_object_or_404(Quiz, pk=pk)
+        self.check_object_permissions(request, quiz)
+        return quiz
+
+    def get(self, request, pk):
+        quiz = self.get_quiz_object(request, pk)
+        return Response(QuizListSerializer(quiz).data, status=status.HTTP_200_OK)
+
+    def patch(self, request, pk):
+        quiz = self.get_quiz_object(request, pk)
+        serializer = QuizUpdateSerializer(quiz, data=request.data, partial=True)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def delete(self, request, pk):
+        quiz = self.get_quiz_object(request, pk)
+        quiz.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     
